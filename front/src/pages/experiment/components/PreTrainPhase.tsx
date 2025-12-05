@@ -14,6 +14,7 @@ import type { TrainingParams, RuleParams } from '../../../types/params';
 import type { GroupedRule } from '../../../types/rules';
 import { desParseExpr, parseExpr } from '../../../utils/RuleParser';
 import { useParams } from 'react-router-dom';
+import ManualRule from './ManualRule';
 
 interface PreTrainPhaseProps {
     datasetPreview: any[];
@@ -521,6 +522,15 @@ export default function PreTrainPhase({ datasetPreview, datasetStats, Dataset, e
                     <Button variant='contained' onClick={() => setActiveStep(0)}>
                         {t("back")}
                     </Button>
+                    <ManualRule
+                        datasetStats={datasetStats}
+                        setEncodedRules={setEncodedRules}
+                        useMassWeights={useMassWeights}
+                        Dataset={Dataset}
+                        t={t}
+                        columnsEncoder={Dataset?.columns_encoder || {}}
+                        idx={id? id : ""}
+                    />
                     <Button variant='contained' onClick={() => setActiveStep(2)} disabled={encodedRules.length === 0}>
                         {t("experiment.train")}
                     </Button>
