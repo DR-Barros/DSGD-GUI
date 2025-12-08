@@ -11,6 +11,7 @@ import numpy as np
 from models.dataset_file import DatasetType
 from sklearn.model_selection import train_test_split
 from utils.loadDataset import load_datasets
+import time
 
 api_router = APIRouter()
 
@@ -86,12 +87,10 @@ async def generate_rules(
         encoded_rules = []
         labels = []
         for rule in rules:
-            coverage = X.apply(rule.ld, axis=1).sum()
+            coverage = np.sum(np.apply_along_axis(rule.ld, 1, X_np))
             if coverage == 0:
                 continue # Saltar reglas que no cubren ningun caso
             vars = rule.ld.__defaults__
-            #pasamos los valores np.float a float
-            vars = [float(v) if isinstance(v, np.float64) else v for v in vars]
             lambda_fn = ds_parser.lambda_rule_to_json(rule.ld, vars)
             encoded_rules.append(lambda_fn)
             #manejamos los labels para que aquellos en que la regla se haya aplicado label encoder se vea el valor original
@@ -127,6 +126,7 @@ async def coverage_rules(
     current_user: User = Depends(get_current_user_from_cookie)
 ):
     try:
+        since = time.time()
         dataset_files = db.query(DatasetFile).join(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).all()
         if not dataset_files:
             raise HTTPException(status_code=404, detail="No dataset files found for this experiment")
@@ -146,7 +146,9 @@ async def coverage_rules(
         ds_parser = DSParser.DSParser()
         fn = ds_parser.json_to_lambda(rule["rule"], X.columns.tolist())
         #calculamos el numero de filas que cumplen la regla
-        coverage = X.apply(fn, axis=1).sum()
+        X_np = X.to_numpy()
+        coverage = np.sum(np.apply_along_axis(fn, 1, X_np))
+        print(f"Coverage calculated in {time.time() - since} seconds")
         return {"coverage": int(coverage), "total": len(X), "percentage": round(coverage / len(X) * 100, 2)}
     except Exception as e:
         print("Error calculating coverage:", e)

@@ -175,7 +175,6 @@ class DSParser:
         if vars_values is not None:
             for i, var in enumerate(vars_values):
                 vars_map[vars.args[i + 1].arg] = var if i <= len(vars_values) - 1 else None
-        print(f"Vars map: {vars_map}")
               
         return self.extract_condition(condition_expr, vars_map), vars_map
     
