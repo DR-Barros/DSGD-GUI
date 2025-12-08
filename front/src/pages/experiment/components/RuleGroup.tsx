@@ -338,15 +338,24 @@ const RuleGroup: React.FC<RuleGroupProps> = ({
         onClick={() => {
             setEncodedRules((prev) => {
             const updated = [...prev];
-
+            const insertIndex = page*rowsPerPage; // se inserta al comienzo de la pagina actual
+            let masses = new Array(rulesArray[0]?.mass.length || Dataset!.n_classes +1 || 2).fill(0) // ej: tantas columnas mass como las demás
+            //rellenamos las masas, 
+            let mass = Math.round(0.2 / (masses.length - 1)*100)/100 // damos masas a cada regla menos la ultima
+            for (let i = 0; i < masses.length - 1; i++) {
+                masses[i] = mass;
+            }
+            //calculamos el resto
+            masses[masses.length - 1] = 1 - mass * (masses.length - 1);
             // Nueva regla "vacía"
             const newRule: RuleItem = {
-                mass: new Array(rulesArray[0]?.mass.length || Dataset!.n_classes +1 || 2).fill(0), // ej: tantas columnas mass como las demás
+                mass: masses,
                 labels: "",
                 parsedRule: "",
             };
-            updated.push(newRule);
-            setSnackbar({ open: true, message: t("experiment.ruleAdded") + ` ${Math.ceil((updated.length) / rowsPerPage)})`, type: "success" });
+            updated.splice(insertIndex, 0, newRule);
+            //updated.push(newRule);
+            setSnackbar({ open: true, message: t("experiment.ruleAdded"), type: "success" });
             return updated;
             });
         }}

@@ -153,7 +153,7 @@
     "modelUploadedSuccessfully": "Model uploaded successfully.",
     "viewDatasetStats": "View Dataset Statistics",
     "editRules": "Edit and/or Create Rules",
-    "ruleAdded": "A new blank rule has been added at the end of the list (page"
+    "ruleAdded": "A new blank rule has been added at the beginning of the current page."
   },
   "datasets": {
     "editDataset": "Edit Dataset",
