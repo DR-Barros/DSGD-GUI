@@ -9,6 +9,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { Alert, Checkbox, FormControlLabel, Snackbar, TablePagination, Tooltip } from "@mui/material";
 import type { Dataset } from "../../../types/dataset";
 import ValidateRule from "./ValidateRule";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
 type HistogramBin = {
   bin: string | number;
@@ -81,9 +82,12 @@ const RuleGroup: React.FC<RuleGroupProps> = ({
                     />
                 }
                 label={
+                    <>
+                    <span>{t("experiment.useMassWeights")}</span>
                     <Tooltip title={t("experiment.useMassWeightsInfo")}>
-                        <span>{t("experiment.useMassWeights")}</span>
+                        <HelpOutlineIcon fontSize="small" style={{ marginLeft: 4 }} />
                     </Tooltip>
+                    </>
                 }
             />
             {editing && (
