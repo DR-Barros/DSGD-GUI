@@ -13,7 +13,7 @@ from datetime import datetime
 from core.config import settings
 import asyncio
 import threading
-from dsmodels.train import train_model
+from dsmodels.train import train_model, DSParser
 from utils.loadDataset import load_datasets
 
 api_router = APIRouter()
@@ -132,6 +132,14 @@ async def train_model_post(
         raise HTTPException(status_code=404, detail="No rules provided for training")
     if len(rules) != len(masses) or len(rules) != len(labels) or len(masses) != len(labels):
         raise HTTPException(status_code=404, detail="The rules are bad")
+    try:
+        parser = DSParser.DSParser()
+        i = 0
+        for rule in rules:
+            parser.json_to_lambda(rule, X_train.columns.tolist())
+            i += 1
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error parsing rules: {e} at rule {labels[i]}")
     rules = zip(rules, masses, labels)
     
     iteration = Iteration(
