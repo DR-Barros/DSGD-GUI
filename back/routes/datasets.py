@@ -35,9 +35,9 @@ async def preview_dataset(
     db: Session = Depends(get_db)
 ):
     dataset_files = db.query(DatasetFile).filter(DatasetFile.dataset_id == dataset_id).all()
-    columns = db.query(Datasets).filter(Datasets.id == dataset_id, Datasets.user_id == current_user.id).first().columns
     if not dataset_files or len(dataset_files) == 0:
         raise HTTPException(status_code=404, detail="Dataset no encontrado")
+    columns = db.query(Datasets).filter(Datasets.id == dataset_id, Datasets.user_id == current_user.id).first().columns
     dataset_data = []
     datasets = load_datasets(dataset_files, columns=columns)
     for dataset in datasets:
