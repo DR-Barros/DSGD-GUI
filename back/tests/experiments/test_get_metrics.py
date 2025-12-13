@@ -4,9 +4,9 @@ from dsgd.DSClassifierMultiQ import DSClassifierMultiQ
 
 def test_get_metrics(client, tmp_path):
     df = pd.DataFrame({
-        "feature1": [1, 2, 3, 1, 1, 2, 3, 1, 2, 3],
-        "feature2": ["A", "B", "C", "A", "A", "B", "C", "A", "B", "C"],
-        "target": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0]
+        "feature1": [1, 2, 3, 1, 1, 2, 3, 1, 2, 3]*10,
+        "feature2": ["A", "B", "C", "A", "A", "B", "C", "A", "B", "C"]*10,
+        "target": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0]*10
     })
     csv_path = tmp_path / "test.csv"
     df.to_csv(csv_path, index=False)
@@ -85,10 +85,12 @@ def test_get_metrics(client, tmp_path):
             data=data,
             files=files,
         )
+        print("Training response:", response.json())
     #obtenemos las metricas del experimento
     response = client.get(f"/dsgd/api/experiments/{experiment['id']}/metrics")
     assert response.status_code == 200
     res = response.json()
+    print("Metrics response:", res)
     assert len(res) == 1
     metrics = res[0]
     assert "accuracy" in metrics
