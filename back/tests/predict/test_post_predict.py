@@ -4,9 +4,9 @@ from dsgd.DSClassifierMultiQ import DSClassifierMultiQ
 
 def test_post_predict(client, tmp_path):
     df = pd.DataFrame({
-        "feature1": [1, 2, 3, 1, 1, 2, 3, 1, 2, 3],
-        "feature2": ["A", "B", "C", "A", "A", "B", "C", "A", "B", "C"],
-        "target": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0]
+        "feature1": [1, 2, 3, 1, 1, 2, 3, 1, 2, 3]*10,
+        "feature2": ["A", "B", "C", "A", "A", "B", "C", "A", "B", "C"]*10,
+        "target": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0]*10
     })
     csv_path = tmp_path / "test.csv"
     df.to_csv(csv_path, index=False)
