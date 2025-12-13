@@ -22,49 +22,49 @@ async def generate_rules(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user_from_cookie)
 ):
+    selectedColumns = rule_params.selectedColumns
+    breakRules = rule_params.breakRules
+    singleRule = rule_params.singleRule
+    multipleRule = rule_params.multipleRule
+    dropNulls = rule_params.dropNulls
+    dropDuplicates = rule_params.dropDuplicates
+    testSize = rule_params.testSize
+    splitSeed = rule_params.splitSeed
+    shuffle = rule_params.shuffle
+    dataset_files = db.query(DatasetFile).join(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).all()
+    if not dataset_files:
+        raise HTTPException(status_code=404, detail="No dataset files found for this experiment")
+    dataset = db.query(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).first()
+    datasets = load_datasets(dataset_files, datasetTypes=[DatasetType.TRAINING, DatasetType.ALL], columns=dataset.columns)
+    if not datasets:
+        raise HTTPException(status_code=404, detail="No training dataset found for this experiment")
+    X = datasets[0]["data"]
+    if dropNulls:
+        X = X.dropna()
+        if X.empty:
+            raise HTTPException(status_code=400, detail="Dataset is empty after dropping nulls")
+    if dropDuplicates:
+        X = X.drop_duplicates()
+        if X.empty:
+            raise HTTPException(status_code=400, detail="Dataset is empty after dropping duplicates")
+    if len(dataset_files) == 1: # Si solo hay un archivo, hacemos el split
+        X, _ = train_test_split(X, test_size=testSize, random_state=splitSeed, shuffle=shuffle)
+    dataset = db.query(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).first()
+    columnEncoder = dataset.columns_encoder # dict para pasar las columnas categoricas a numeros
+    if not dataset:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    X.columns = X.columns.map(str)
+    #nos quedamos con selectedColumns
+    X = X[selectedColumns]
+    for key, column_encoder in dataset.columns_encoder.items():
+        if key in X.columns:
+            X[key] = X[key].map(column_encoder)
+    X_np = X.to_numpy()
+    # Get the experiment from the database
+    experiment = db.query(Experiment).filter(Experiment.id == experiment_id).first()
+    if not experiment:
+        raise HTTPException(status_code=404, detail="Experiment not found")
     try:
-        selectedColumns = rule_params.selectedColumns
-        breakRules = rule_params.breakRules
-        singleRule = rule_params.singleRule
-        multipleRule = rule_params.multipleRule
-        dropNulls = rule_params.dropNulls
-        dropDuplicates = rule_params.dropDuplicates
-        testSize = rule_params.testSize
-        splitSeed = rule_params.splitSeed
-        shuffle = rule_params.shuffle
-        dataset_files = db.query(DatasetFile).join(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).all()
-        if not dataset_files:
-            raise HTTPException(status_code=404, detail="No dataset files found for this experiment")
-        dataset = db.query(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).first()
-        datasets = load_datasets(dataset_files, datasetTypes=[DatasetType.TRAINING, DatasetType.ALL], columns=dataset.columns)
-        if not datasets:
-            raise HTTPException(status_code=404, detail="No training dataset found for this experiment")
-        X = datasets[0]["data"]
-        if dropNulls:
-            X = X.dropna()
-            if X.empty:
-                raise HTTPException(status_code=400, detail="Dataset is empty after dropping nulls")
-        if dropDuplicates:
-            X = X.drop_duplicates()
-            if X.empty:
-                raise HTTPException(status_code=400, detail="Dataset is empty after dropping duplicates")
-        if len(dataset_files) == 1: # Si solo hay un archivo, hacemos el split
-            X, _ = train_test_split(X, test_size=testSize, random_state=splitSeed, shuffle=shuffle)
-        dataset = db.query(Datasets).join(Experiment).filter(Experiment.id == experiment_id, Experiment.user_id == current_user.id).first()
-        columnEncoder = dataset.columns_encoder # dict para pasar las columnas categoricas a numeros
-        if not dataset:
-            raise HTTPException(status_code=404, detail="Dataset not found")
-        X.columns = X.columns.map(str)
-        #nos quedamos con selectedColumns
-        X = X[selectedColumns]
-        for key, column_encoder in dataset.columns_encoder.items():
-            if key in X.columns:
-                X[key] = X[key].map(column_encoder)
-        X_np = X.to_numpy()
-        # Get the experiment from the database
-        experiment = db.query(Experiment).filter(Experiment.id == experiment_id).first()
-        if not experiment:
-            raise HTTPException(status_code=404, detail="Experiment not found")
 
         # Generate rules using the DSParser
         ds_parser = DSParser.DSParser()

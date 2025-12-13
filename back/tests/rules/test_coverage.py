@@ -6,7 +6,7 @@ def test_generate_rules(client, tmp_path):
     # Crear CSV temporal
     df = pd.DataFrame({
         "feature1": [1, 2, 3, 4],
-        "feature2": ["A", "B", "A", "C"]
+        "feature2": ["A", "B", "A", "B"]
     })
     csv_path = tmp_path / "dataset.csv"
     df.to_csv(csv_path, index=False)
@@ -22,6 +22,7 @@ def test_generate_rules(client, tmp_path):
         "header": "true",
     }
     res = client.post("/dsgd/api/datasets/upload", data=data, files=files)
+    print(res.text)
     assert res.status_code == 200
     dataset_id = client.get("/dsgd/api/datasets/").json()[0]["id"]
 

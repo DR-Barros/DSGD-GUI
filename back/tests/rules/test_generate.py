@@ -6,7 +6,7 @@ def test_generate_rules(client, tmp_path):
     # Crear CSV temporal
     df = pd.DataFrame({
         "feature1": [1, 2, 3, 4],
-        "feature2": ["A", "B", "A", "C"]
+        "feature2": ["A", "B", "A", "B"]
     })
     csv_path = tmp_path / "dataset.csv"
     df.to_csv(csv_path, index=False)
@@ -67,6 +67,6 @@ def test_generate_rules_no_dataset(client):
         "shuffle": True
     }
     res = client.post(f"/dsgd/api/rules/generate/{exp_id}", json=rule_data)
-    assert res.status_code == 500
-    assert res.json()["detail"] == "Error generating rules"
+    assert res.status_code == 404
+    assert res.json()["detail"] == "No dataset files found for this experiment"
     
