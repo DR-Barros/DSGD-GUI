@@ -14,7 +14,9 @@ def sanitize_json(obj):
         return None
     elif isinstance(obj, np.generic):
         return obj.item()  # convierte np.int64, np.float32, etc. a tipos nativos
-    elif isinstance(obj, (np.ndarray, pd.Series, pd.DataFrame)):
+    elif isinstance(obj, (np.ndarray, pd.Series)):
         return sanitize_json(obj.tolist())
+    elif isinstance(obj, pd.DataFrame):
+        return sanitize_json(obj.to_dict(orient="records"))
     else:
         return obj
