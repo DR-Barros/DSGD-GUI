@@ -7,6 +7,7 @@ def test_train_model_1file(client, tmp_path):
     df = pd.DataFrame({
         "feature1": [1, 2, 3, 1, 1, 2, 3, 1, 2, 3],
         "feature2": [3, 4, 5, 3, 3, 4, 5, 3, 4, 5],
+        "feature3": ["A", "B", "C", "A", "A", "B", "C", "A", "B", "C"],
         "target": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0]
     })
     csv_path = tmp_path / "test.csv"
@@ -15,10 +16,10 @@ def test_train_model_1file(client, tmp_path):
     files = {"files": ("test.csv", open(csv_path, "rb"), "text/csv")}
     data = {
         "name": "Mi Dataset",
-        "columns": json.dumps(["feature1", "feature2", "target"]),
+        "columns": json.dumps(["feature1", "feature2", "feature3", "target"]),
         "target_column": "target",
         "n_classes": 2,
-        "n_rows": 3,
+        "n_rows": 4,
         "header": "true",
     }
 
